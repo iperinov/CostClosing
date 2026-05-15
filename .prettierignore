@@ -1,0 +1,10 @@
+.next
+node_modules
+pnpm-lock.yaml
+.vercel
+.turbo
+public
+data/**/*.json
+coverage
+playwright-report
+test-results
