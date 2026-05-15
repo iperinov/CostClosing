@@ -1,5 +1,10 @@
-import 'dotenv/config';
+import { config } from 'dotenv';
 import { defineConfig } from 'drizzle-kit';
+
+// dotenv/config only autoloads .env. Next.js loads .env.local automatically;
+// drizzle-kit runs outside Next, so we load .env.local explicitly with .env as fallback.
+config({ path: '.env.local' });
+config();
 
 // Migrations prefer the direct connection (port 5432). At runtime we use the
 // pooled URL via lib/db/client.ts. See ADR-0005.

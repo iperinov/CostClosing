@@ -14,10 +14,14 @@ Swap Neon for **Supabase Postgres**. Same Drizzle schema, same migrations workfl
 
 - Drop `@neondatabase/serverless`, add `postgres` (postgres-js).
 - [`lib/db/client.ts`](../../../lib/db/client.ts) uses `drizzle-orm/postgres-js` with `{ prepare: false, max: 1 }` — the Supabase Transaction Pooler doesn't support prepared statements.
-- Two URLs in `.env.local`:
-  - `DATABASE_URL` — Transaction Pooler (port 6543) used at runtime.
-  - `DATABASE_DIRECT_URL` — Direct connection (port 5432) used by `drizzle-kit` for migrations.
-- [`drizzle.config.ts`](../../../drizzle.config.ts) prefers `DATABASE_DIRECT_URL` for migration generation/apply.
+- Two URLs in `.env.local`, both from the Supabase **Connect** dialog:
+  - `DATABASE_URL` — **Transaction Pooler** (port 6543) used at runtime.
+  - `DATABASE_DIRECT_URL` — **Session Pooler** (port 5432) used by `drizzle-kit` for migrations.
+- [`drizzle.config.ts`](../../../drizzle.config.ts) prefers `DATABASE_DIRECT_URL` for migration generation/apply, and uses `dotenv` to load `.env.local` explicitly (Next.js loads it automatically, but `drizzle-kit` runs outside Next).
+
+### Gotcha: do not use the "Direct Connection" (db.\*.supabase.co)
+
+Supabase's "Direct Connection" host (`db.<ref>.supabase.co:5432`) is **IPv6-only on the free tier** as of 2024. On IPv4-only networks (typical home/office), DNS resolution fails with `ENOTFOUND` and `drizzle-kit migrate` exits silently with code 1. Use the **Session Pooler** instead — same port (5432), IPv4-reachable, supports the session-level features migrations need.
 
 ## Alternatives considered
 
